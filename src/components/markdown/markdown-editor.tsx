@@ -76,6 +76,7 @@ export function MarkdownEditor({
       <div className="flex-1 overflow-auto w-full" style={{ minHeight: 0 }}>
         <ForwardRefEditor
           ref={editorRef}
+          
           markdown={value || ''}
           onChange={handleChange}
           readOnly={previewOnly}
