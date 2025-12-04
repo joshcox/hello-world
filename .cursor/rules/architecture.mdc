@@ -18,3 +18,9 @@ alwaysApply: true
 - Located in `src/components/{domain}/views/`
 
 **Rule:** Data retrieval and management happens at the connected/container level. Containers pass data and behavior as props to pure components.
+
+## Implementation Patterns
+
+**Headless UI Hooks:** Presenter hooks (`use-{domain}-page.ts`) encapsulate all data, state, routing, and behavior. Pages consume hooks and compose pure UI components. See `strategy/headless-ui.mdc`.
+
+**High-Level Variants:** Discriminated union components provide a narrow entry point with deep internal variation. Single component exports multiple variants via `variant` prop. See `strategy/high-level-variants.mdc`.

@@ -1,0 +1,55 @@
+---
+alwaysApply: true
+---
+
+# High-Level Variants Pattern
+
+## What's Being Achieved
+
+Discriminated union components encapsulate multiple related UI variations into a single entry point. Provides a narrow but deep API surface - one component with many internal variants.
+
+## Technical Strategy
+
+**Structure:**
+- Single exported component with `variant` prop as discriminator
+- Internal variant components handle specific UI concerns
+- Main component dispatches via switch statement
+
+**Type Safety:**
+- Use discriminated union types: `type ComponentProps = VariantAProps | VariantBProps | VariantCProps`
+- Each variant interface includes `variant: 'variant-name'` as the discriminator
+- TypeScript narrows props based on variant value
+
+**API Design:**
+- Narrow entry point: one component name, one import
+- Deep variation: many internal variants with different prop requirements
+- Variant-specific props are only required when that variant is used
+- Shared props (like `todo`) appear across variants
+
+**Example Pattern:**
+```typescript
+interface SidebarVariantProps {
+  variant: 'sidebar';
+  item: Model;
+  isSelected: boolean;
+  onClick: () => void;
+}
+
+interface EditVariantProps {
+  variant: 'edit';
+  item: Model;
+  onSave: (values: Values) => Promise<void>;
+  onCancel: () => void;
+}
+
+export type ComponentProps = SidebarVariantProps | EditVariantProps;
+
+export function Component(props: ComponentProps) {
+  switch (props.variant) {
+    case 'sidebar': return <SidebarVariant {...props} />;
+    case 'edit': return <EditVariant {...props} />;
+  }
+}
+```
+
+This pattern reduces component proliferation while maintaining type safety and clear prop interfaces.

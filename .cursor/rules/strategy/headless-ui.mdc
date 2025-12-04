@@ -1,0 +1,47 @@
+---
+alwaysApply: true
+---
+
+# Headless UI Pattern
+
+## What's Being Achieved
+
+Presenter hooks encapsulate data fetching, state management, routing, and behavior into a single headless API. Pages become pure presenters that orchestrate UI composition.
+
+## Technical Strategy
+
+**Structure:**
+- Presenter hooks live in `src/lib/hooks/use-{domain}-page.ts`
+- Hooks return: data, state, actions, and pending states
+- Pages consume hooks and compose pure UI components
+
+**Responsibilities:**
+- Data fetching (React Query hooks, server actions)
+- State management (local state, URL state via search params)
+- Routing orchestration (URL updates, navigation)
+- Mutation handlers (create, update, delete operations)
+- Computed values (filtered lists, selected items)
+
+**API Design:**
+- Return object with clear sections: data, state, actions, pending states
+- Actions are promise-based callbacks for async operations
+- No UI concerns in the hook - purely behavioral
+
+**Example Pattern:**
+```typescript
+export function useTodosPage() {
+  // Data fetching, state, routing logic...
+  return {
+    // Data
+    todos, filteredTodos, selectedTodo,
+    // State  
+    searchQuery, setSearchQuery, isEditing,
+    // Actions
+    handleCreateTodo, handleDetailSave, handleDetailDelete,
+    // Pending states
+    isPending: { create, update, delete }
+  };
+}
+```
+
+The page component becomes a pure presenter that maps hook outputs to UI props.

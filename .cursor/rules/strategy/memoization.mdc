@@ -1,0 +1,76 @@
+---
+alwaysApply: true
+---
+
+# Memoization in Headless UI Hooks
+
+## What's Being Achieved
+
+Prevent unnecessary re-renders and function recreations by memoizing return values and callbacks. Ensures stable references for consuming components.
+
+## Technical Strategy
+
+**Return Object Memoization (`useMemo`):**
+- Always memoize the return object to prevent new object reference on every render
+- Include all dependencies that affect the returned values
+- Prevents consuming components from re-rendering unnecessarily
+- Example: `return useMemo(() => ({ todos, handleCreate }), [todos, handleCreate])`
+
+**Function Memoization (`useCallback`):**
+- Memoize functions that are:
+  1. Returned from hooks (passed as props to components)
+  2. Used in dependency arrays (`useEffect`, `useMemo`, other hooks)
+  3. Expensive to recreate (complex computations)
+- Include all dependencies (state, props, other functions) in dependency array
+- Example: `const handleCreate = useCallback(async () => { ... }, [mutation])`
+
+**When NOT to Memoize:**
+- Simple getters/setters that don't change reference (e.g., `setState` from `useState`)
+- Functions only used internally (not returned or in deps)
+- Functions that change on every render anyway (no benefit)
+
+**Dependency Management:**
+- Functions that depend on state/props must include them in deps
+- If function depends on another memoized function, include that function in deps
+- React Query mutations are stable references - safe to include directly
+- Router functions (`router.push`) are stable - safe to include directly
+
+**Performance Considerations:**
+- `useMemo`/`useCallback` have overhead - only use when benefit exists
+- Memoizing everything can hurt performance if deps change frequently
+- Focus on memoizing values/functions that are:
+  - Passed to child components (prevent re-renders)
+  - Used in dependency arrays (prevent effect loops)
+  - Expensive to compute
+
+**Implementation Pattern:**
+```typescript
+export function useTodos() {
+  //...
+  const [searchQuery, setSearchQuery] = useState('');
+  const createMutation = useCreateTodo();
+  
+  // Memoize handlers that are returned
+  const handleCreate = useCallback(async () => {
+    await createMutation.mutateAsync({ title: 'New Todo' });
+  }, [createMutation]);
+
+  
+  // Memoize computed values
+  const filteredTodos = useMemo(() => {
+    return todos?.filter(...) ?? [];
+  }, [todos, searchQuery]);
+  
+  // Memoize return object
+  return useMemo(() => ({
+    todos: todos ?? [],
+    filteredTodos,
+    searchQuery,
+    setSearchQuery, // stable from useState
+    handleCreate,
+    isPending: { create: createMutation.isPending },
+  }), [todos, filteredTodos, searchQuery, handleCreate, createMutation.isPending]);
+}
+```
+
+**Rule:** Memoize the return object with `useMemo`. Memoize returned functions with `useCallback` if they're used in dependency arrays or passed as props. Don't over-memoize - only when there's a clear benefit.
