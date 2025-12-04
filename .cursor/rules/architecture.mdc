@@ -4,23 +4,45 @@ alwaysApply: true
 
 # Architecture
 
-## MVP Pattern: Connected vs Pure Components
+## Technology Stack
 
-**Connected/Container Components (Presenters):**
-- Handle data retrieval (React Query hooks, server actions)
-- Manage state and routing
-- Orchestrate behavior
-- Located in `src/app/` (pages) or `src/components/{domain}/presenters/`
+| Technology | Purpose | Location |
+|------------|---------|----------|
+| **Next.js** | React framework for server-side rendering, routing, and API routes | `src/app/` |
+| **React** | UI component library | `src/components/` |
+| **TypeScript** | Type safety and developer experience | All `.ts`/`.tsx` files |
+| **TanStack Query** | Data fetching, caching, and synchronization | `src/lib/query/` |
+| **TanStack Form** | Headless form state management and validation | Form components |
+| **Drizzle ORM** | Type-safe database queries and migrations | `src/lib/db/` |
+| **SQLite (Bun)** | Embedded database for local data persistence | `todo.db` |
+| **Tailwind CSS** | Utility-first CSS framework for styling | `src/app/globals.css` |
+| **Radix UI** | Headless UI primitives (dialog, checkbox, label) | `src/components/ui/` |
+| **Zod** | Schema validation and type inference | Models and forms |
 
-**Pure/View Components:**
-- Receive data and callbacks as props
-- No direct data fetching or state management
-- Located in `src/components/{domain}/views/`
+## Architectural Layers
 
-**Rule:** Data retrieval and management happens at the connected/container level. Containers pass data and behavior as props to pure components.
+| Layer | Responsibility | Location | Pattern |
+|-------|---------------|----------|---------|
+| **Model** | Encapsulate business logic and data structures | `src/lib/models/` | Domain entities (Todo, Note) |
+| **View** | Render UI components (pure functions of props) | `src/components/` | No data fetching or state management |
+| **Presenter** | Data fetching, state management, routing, behavior | `src/lib/hooks/use-{domain}-page.ts` | Headless UI hooks |
+
+## Component Types
+
+| Type | Responsibility | Location | Data Access |
+|------|---------------|----------|-------------|
+| **Container** | Data retrieval, orchestration, connects presenters to views | `src/app/` (pages) | Uses presenter hooks |
+| **Pure Component** | Receives data and callbacks as props | `src/components/{domain}/` | Props only |
 
 ## Implementation Patterns
 
-**Headless UI Hooks:** Presenter hooks (`use-{domain}-page.ts`) encapsulate all data, state, routing, and behavior. Pages consume hooks and compose pure UI components. See `strategy/headless-ui.mdc`.
+| Pattern | Description | Reference |
+|---------|-------------|-----------|
+| **Headless UI Hooks** | Presenter hooks encapsulate data, state, routing, and behavior. Pages consume hooks and compose pure UI components. | `strategy/headless-ui.mdc` |
+| **High-Level Variants** | Discriminated union components with `variant` prop for internal variation. | `strategy/high-level-variants.mdc` |
 
-**High-Level Variants:** Discriminated union components provide a narrow entry point with deep internal variation. Single component exports multiple variants via `variant` prop. See `strategy/high-level-variants.mdc`.
+## Reference Documentation
+
+**Design Specification:** See `design.mdc` for architectural decisions, patterns, and strategies. Each decision is uniquely identified and linked to detailed strategy documentation.
+
+**Style Guide:** See `style-guide.mdc` for UI design decisions and visual patterns. Each decision is uniquely identified and linked to relevant architectural patterns.

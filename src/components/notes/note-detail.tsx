@@ -1,12 +1,9 @@
 'use client';
 
 import { Note } from '@/lib/models/note-model';
-import { useUpdateNote, useDeleteNote } from '@/lib/query/use-notes';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Trash2, Maximize2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import { MermaidDiagram } from './mermaid-diagram';
 import { MermaidErrorBoundary } from './mermaid-error-boundary';
@@ -14,50 +11,34 @@ import { ZenEditor } from './zen-editor';
 
 interface NoteDetailProps {
   note: Note | null;
+  isZenMode: boolean;
+  editValues: {
+    title: string;
+    content: string;
+    tags: string;
+  };
   onClose?: () => void;
+  onDelete: () => void;
+  onZenMode: () => void;
+  onZenSave: (values: { title: string; content: string; tags: string }) => void;
+  onZenCancel: () => void;
+  isPending: {
+    update: boolean;
+    delete: boolean;
+  };
 }
 
-export function NoteDetail({ note, onClose }: NoteDetailProps) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  
-  // Get zen state from URL
-  const zenParam = searchParams.get('zen');
-  const [isZenMode, setIsZenMode] = useState(zenParam === 'true');
-  const [editTitle, setEditTitle] = useState(note?.title || '');
-  const [editContent, setEditContent] = useState(note?.content || '');
-  const [editTags, setEditTags] = useState(note?.tags || '');
-
-  const updateMutation = useUpdateNote();
-  const deleteMutation = useDeleteNote();
-
-  // Sync zen state with URL
-  useEffect(() => {
-    const zenParam = searchParams.get('zen');
-    setIsZenMode(zenParam === 'true');
-  }, [searchParams]);
-
-  // Sync edit state when note changes
-  useEffect(() => {
-    if (note) {
-      setEditTitle(note.title);
-      setEditContent(note.content || '');
-      setEditTags(note.tags || '');
-    }
-  }, [note]);
-
-  const updateUrlParams = (updates: { zen?: boolean }) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (updates.zen !== undefined) {
-      if (updates.zen) {
-        params.set('zen', 'true');
-      } else {
-        params.delete('zen');
-      }
-    }
-    router.push(`/notes?${params.toString()}`, { scroll: false });
-  };
-
+export function NoteDetail({
+  note,
+  isZenMode,
+  editValues,
+  onClose,
+  onDelete,
+  onZenMode,
+  onZenSave,
+  onZenCancel,
+  isPending,
+}: NoteDetailProps) {
   if (!note) {
     return (
       <div className="flex h-full items-center justify-center p-8">
@@ -69,63 +50,18 @@ export function NoteDetail({ note, onClose }: NoteDetailProps) {
     );
   }
 
-  const handleDelete = () => {
-    if (confirm('Are you sure you want to delete this note?')) {
-      deleteMutation.mutate(note.id!, {
-        onSuccess: () => {
-          // Clear URL params when deleting
-          const params = new URLSearchParams(searchParams.toString());
-          params.delete('note');
-          params.delete('zen');
-          router.push(`/notes?${params.toString()}`, { scroll: false });
-          onClose?.();
-        },
-      });
-    }
-  };
-
-  const handleZenMode = () => {
-    setEditTitle(note.title);
-    setEditContent(note.content || '');
-    setEditTags(note.tags || '');
-    updateUrlParams({ zen: true });
-  };
-
-  const handleZenSave = (data: { title: string; content: string; tags: string }) => {
-    setEditTitle(data.title);
-    setEditContent(data.content);
-    setEditTags(data.tags);
-    updateMutation.mutate({
-      id: note.id!,
-      title: data.title,
-      content: data.content,
-      tags: data.tags,
-    }, {
-      onSuccess: () => {
-        updateUrlParams({ zen: false });
-      },
-    });
-  };
-
-  const handleZenCancel = () => {
-    setEditTitle(note.title);
-    setEditContent(note.content || '');
-    setEditTags(note.tags || '');
-    updateUrlParams({ zen: false });
-  };
-
   const tagsArray = note.tags ? note.tags.split(',').map(t => t.trim()).filter(Boolean) : [];
 
   // Show zen editor if in zen mode
   if (isZenMode) {
     return (
       <ZenEditor
-        title={editTitle}
-        content={editContent}
-        tags={editTags}
-        onSave={handleZenSave}
-        onCancel={handleZenCancel}
-        isSaving={updateMutation.isPending}
+        title={editValues.title}
+        content={editValues.content}
+        tags={editValues.tags}
+        onSave={onZenSave}
+        onCancel={onZenCancel}
+        isSaving={isPending.update}
       />
     );
   }
@@ -155,8 +91,8 @@ export function NoteDetail({ note, onClose }: NoteDetailProps) {
             <Button
               size="sm"
               variant="ghost"
-              onClick={handleZenMode}
-              disabled={updateMutation.isPending}
+              onClick={onZenMode}
+              disabled={isPending.update}
               title="Edit in zen mode"
             >
               <Maximize2 className="h-4 w-4 mr-2" />
@@ -165,8 +101,8 @@ export function NoteDetail({ note, onClose }: NoteDetailProps) {
             <Button
               size="sm"
               variant="ghost"
-              onClick={handleDelete}
-              disabled={deleteMutation.isPending}
+              onClick={onDelete}
+              disabled={isPending.delete}
               className="text-destructive hover:text-destructive"
             >
               <Trash2 className="h-4 w-4" />

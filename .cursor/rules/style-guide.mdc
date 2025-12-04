@@ -1,5 +1,11 @@
+---
+alwaysApply: true
+---
+
 # Style Guide
 
-## Sidebar Contexts
+This document catalogs UI design decisions and visual patterns used throughout the codebase. Each decision is uniquely identified, described with commanding language, and linked to relevant architectural patterns.
 
-In sidebar headers with item lists, place the "+" (add/create) button aligned to the right in the header row, with the search bar directly below it.
+| ID | Decision | Description | Reference |
+|----|----------|-------------|-----------|
+| **UI-001** | **Sidebar Header Layout** | In sidebar headers with item lists, place the "+" (add/create) button aligned to the right in the header row, with the search bar directly below it. | `design-specification.mdc` |

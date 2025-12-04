@@ -22,7 +22,7 @@ A headless UI hook is a custom React hook that encapsulates all application conc
 
 | ID | Concept | Description | Strategy |
 |----|---------|-------------|----------|
-| **HOOK-001** | **Hook Composition** | Compose multiple atomic headless UI hooks into aggregate hooks using an `enabled` options object. Aggregate hooks default all sub-hooks to `false` (opt-in pattern). Access composed hooks via namespaced return object: `const { todos, notes } = useApp({ enabled: { todos: true, notes: true } })`. | `strategy/conditional-fetching.mdc` |
+| **HOOK-001** | **Hook Composition** | Compose multiple atomic headless UI hooks into aggregate hooks using an `enabled` options object. Aggregate hooks default all sub-hooks to `false` (opt-in pattern). Access composed hooks via namespaced return object: `const { todos, notes } = useApp({ enabled: { todos: true, notes: true } })`. | `strategy/headless-ui-composition.mdc` |
 | **HOOK-002** | **Conditional Fetching** | Atomic hooks accept `enabled?: boolean` (defaults to `false`). Aggregate hooks use nested `enabled` object with opt-in defaults (`enabled: { todos: true }`). Always provide a way to disable fetching to prevent over-fetching. | `strategy/conditional-fetching.mdc` |
 | **HOOK-003** | **Memoization** | Memoize return objects with `useMemo` to prevent new object references on every render. Memoize returned functions with `useCallback` if they're passed as props or used in dependency arrays. Include all dependencies in memoization dependency arrays. | `strategy/memoization.mdc` |
 
@@ -34,11 +34,11 @@ A headless UI hook is a custom React hook that encapsulates all application conc
 | **VIEW-002** | **Pure Components** | Pure components receive all data and behavior via props. They have no direct data fetching, state management, or side effects. Pure components live in `src/components/{domain}/views/` or `src/components/ui/`. | |
 | **VIEW-003** | **High-Level Variants** | Use discriminated union components to provide a narrow entry point with deep internal variation. Export a single component with a `variant` prop that dispatches to internal variant implementations. Reduces component proliferation while maintaining type safety. | `strategy/high-level-variants.mdc` |
 
-## UI Design Decisions
+## Form Management
 
 | ID | Decision | Description | Strategy |
 |----|----------|-------------|----------|
-| **UI-001** | **Sidebar Header Layout** | In sidebar headers with item lists, place the "+" (add/create) button aligned to the right in the header row, with the search bar directly below it. | `style-guide.mdc` |
+| **FORM-001** | **TanStack Form** | Use TanStack Form (`@tanstack/react-form`) for all form state management, validation, and submission handling. TanStack Form provides headless form state management with type-safe APIs, field-level validation, and optimized re-renders. All forms must use `useForm` from `@tanstack/react-form` and `form.Field` components for field rendering. | |
 
 ## Usage
 
@@ -46,4 +46,5 @@ When implementing new features or refactoring existing code:
 1. Review relevant strategies in this specification using the provided IDs
 2. Follow the patterns and guidelines documented in each strategy
 3. Ensure consistency with established architectural decisions
-4. Update this specification when introducing new patterns or decisions, assigning a unique ID
+4. Consult `style-guide.mdc` for UI design decisions and visual patterns
+5. Update this specification when introducing new patterns or decisions, assigning a unique ID

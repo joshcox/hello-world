@@ -1,53 +1,33 @@
 'use client';
 
 import { useState } from 'react';
+import { useForm } from '@tanstack/react-form';
 import { useCreateNote } from '@/lib/query/use-notes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
 import { Plus, Loader2 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
-
-const addNoteSchema = z.object({
-  title: z.string().min(1, 'Title is required'),
-  content: z.string().optional(),
-  tags: z.string().optional(),
-});
-
-type AddNoteFormData = z.infer<typeof addNoteSchema>;
 
 export function AddNoteForm() {
   const [isExpanded, setIsExpanded] = useState(false);
   const createMutation = useCreateNote();
 
-  const form = useForm<AddNoteFormData>({
-    resolver: zodResolver(addNoteSchema),
+  const form = useForm({
     defaultValues: {
       title: '',
       content: '',
       tags: '',
     },
+    onSubmit: async ({ value }) => {
+      createMutation.mutate(value, {
+        onSuccess: () => {
+          form.reset();
+          setIsExpanded(false);
+        },
+      });
+    },
   });
-
-  const onSubmit = (data: AddNoteFormData) => {
-    createMutation.mutate(data, {
-      onSuccess: () => {
-        form.reset();
-        setIsExpanded(false);
-      },
-    });
-  };
 
   if (!isExpanded) {
     return (
@@ -66,95 +46,116 @@ export function AddNoteForm() {
 
   return (
     <Card className="p-4">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-          <FormField
-            control={form.control}
-            name="title"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Title</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="Note title"
-                    {...field}
-                    disabled={createMutation.isPending}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="content"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Content (optional)</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="Note content (markdown supported)..."
-                    className="min-h-[120px]"
-                    {...field}
-                    disabled={createMutation.isPending}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="tags"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Tags (optional)</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder="work, meeting, project (comma-separated)"
-                    {...field}
-                    disabled={createMutation.isPending}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="flex gap-2">
-            <Button
-              type="submit"
-              disabled={createMutation.isPending}
-              className="flex-1"
-            >
-              {createMutation.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Adding...
-                </>
-              ) : (
-                <>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Note
-                </>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          form.handleSubmit();
+        }}
+        className="space-y-4"
+      >
+        <form.Field
+          name="title"
+          validators={{
+            onChange: ({ value }) =>
+              !value || value.trim() === '' ? 'Title is required' : undefined,
+          }}
+          children={(field) => (
+            <div className="space-y-2">
+              <label htmlFor={field.name} className="text-sm font-medium">
+                Title
+              </label>
+              <Input
+                id={field.name}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+                placeholder="Note title"
+                disabled={createMutation.isPending}
+              />
+              {field.state.meta.errors.length > 0 && (
+                <p className="text-sm text-destructive">
+                  {field.state.meta.errors[0]}
+                </p>
               )}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setIsExpanded(false);
-                form.reset();
-              }}
-              disabled={createMutation.isPending}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </Form>
+            </div>
+          )}
+        />
+
+        <form.Field
+          name="content"
+          children={(field) => (
+            <div className="space-y-2">
+              <label htmlFor={field.name} className="text-sm font-medium">
+                Content (optional)
+              </label>
+              <Textarea
+                id={field.name}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+                placeholder="Note content (markdown supported)..."
+                className="min-h-[120px]"
+                disabled={createMutation.isPending}
+              />
+            </div>
+          )}
+        />
+
+        <form.Field
+          name="tags"
+          children={(field) => (
+            <div className="space-y-2">
+              <label htmlFor={field.name} className="text-sm font-medium">
+                Tags (optional)
+              </label>
+              <Input
+                id={field.name}
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+                placeholder="work, meeting, project (comma-separated)"
+                disabled={createMutation.isPending}
+              />
+            </div>
+          )}
+        />
+
+        <div className="flex gap-2">
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+            children={([canSubmit, isSubmitting]) => (
+              <Button
+                type="submit"
+                disabled={!canSubmit || createMutation.isPending || isSubmitting}
+                className="flex-1"
+              >
+                {(createMutation.isPending || isSubmitting) ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Note
+                  </>
+                )}
+              </Button>
+            )}
+          />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              setIsExpanded(false);
+              form.reset();
+            }}
+            disabled={createMutation.isPending}
+          >
+            Cancel
+          </Button>
+        </div>
+      </form>
     </Card>
   );
 }

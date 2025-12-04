@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { useForm } from '@tanstack/react-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -20,12 +21,20 @@ interface ZenEditorProps {
 }
 
 export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsProp, onSave, onCancel, isSaving = false }: ZenEditorProps) {
-  const [title, setTitle] = useState(titleProp);
-  const [content, setContent] = useState(contentProp);
-  const [tags, setTags] = useState(tagsProp);
   const [showPreview, setShowPreview] = useState(true);
   const [showDocs, setShowDocs] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const form = useForm({
+    defaultValues: {
+      title: titleProp,
+      content: contentProp,
+      tags: tagsProp,
+    },
+    onSubmit: async ({ value }) => {
+      onSave(value);
+    },
+  });
 
   // Helper function to extract text content from React children
   const extractTextContent = (children: any): string => {
@@ -46,15 +55,15 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
     return String(children || '');
   };
 
-  // Update local state when props change
+  // Update form values when props change
   useEffect(() => {
-    setTitle(titleProp);
-    setContent(contentProp);
-    setTags(tagsProp);
-  }, [titleProp, contentProp, tagsProp]);
+    form.setFieldValue('title', titleProp);
+    form.setFieldValue('content', contentProp);
+    form.setFieldValue('tags', tagsProp);
+  }, [titleProp, contentProp, tagsProp, form]);
 
   const handleSave = () => {
-    onSave({ title, content, tags });
+    form.handleSubmit();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -75,29 +84,48 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-background flex flex-col">
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        form.handleSubmit();
+      }}
+      className="fixed inset-0 z-50 bg-background flex flex-col"
+    >
       {/* Header */}
       <div className="border-b px-6 py-3 flex items-center justify-between bg-background">
         <div className="flex items-center gap-4 flex-1">
-          <Input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Note title..."
-            className="text-lg font-semibold border-0 focus-visible:ring-0 shadow-none px-0"
-            onKeyDown={handleKeyDown}
+          <form.Field
+            name="title"
+            children={(field) => (
+              <Input
+                value={field.state.value}
+                onChange={(e) => field.handleChange(e.target.value)}
+                onBlur={field.handleBlur}
+                placeholder="Note title..."
+                className="text-lg font-semibold border-0 focus-visible:ring-0 shadow-none px-0"
+                onKeyDown={handleKeyDown}
+              />
+            )}
           />
           <div className="flex items-center gap-2">
-            <Input
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              placeholder="Tags (comma-separated)"
-              className="text-sm w-48"
-              onKeyDown={handleKeyDown}
+            <form.Field
+              name="tags"
+              children={(field) => (
+                <Input
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                  placeholder="Tags (comma-separated)"
+                  className="text-sm w-48"
+                  onKeyDown={handleKeyDown}
+                />
+              )}
             />
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Button
+            type="button"
             size="sm"
             variant="ghost"
             onClick={() => setShowPreview(!showPreview)}
@@ -106,6 +134,7 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
             {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </Button>
           <Button
+            type="button"
             size="sm"
             variant={showDocs ? 'default' : 'ghost'}
             onClick={() => setShowDocs(!showDocs)}
@@ -114,6 +143,7 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
             <BookOpen className="h-4 w-4" />
           </Button>
           <Button
+            type="button"
             size="sm"
             variant="outline"
             onClick={onCancel}
@@ -121,14 +151,19 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
             <X className="h-4 w-4 mr-2" />
             Exit
           </Button>
-          <Button
-            size="sm"
-            onClick={handleSave}
-            disabled={isSaving}
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {isSaving ? 'Saving...' : 'Save'}
-          </Button>
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+            children={([canSubmit, isSubmitting]) => (
+              <Button
+                type="submit"
+                size="sm"
+                disabled={!canSubmit || isSaving || isSubmitting}
+              >
+                <Save className="h-4 w-4 mr-2" />
+                {(isSaving || isSubmitting) ? 'Saving...' : 'Save'}
+              </Button>
+            )}
+          />
         </div>
       </div>
 
@@ -137,11 +172,15 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
         {/* Editor */}
         <div className={`flex-1 flex flex-col ${showPreview || showDocs ? 'border-r' : ''}`}>
           <div className="flex-1 overflow-hidden relative">
-            <Textarea
-              ref={textareaRef}
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder="Start writing your markdown note here...
+            <form.Field
+              name="content"
+              children={(field) => (
+                <Textarea
+                  ref={textareaRef}
+                  value={field.state.value}
+                  onChange={(e) => field.handleChange(e.target.value)}
+                  onBlur={field.handleBlur}
+                  placeholder="Start writing your markdown note here...
 
 # Heading
 ## Subheading
@@ -156,9 +195,11 @@ graph TD
     A[Start] --> B[End]
 \`\`\`
 "
-              className="w-full h-full resize-none border-0 rounded-none font-mono text-sm focus-visible:ring-0 p-6"
-              onKeyDown={handleKeyDown}
-              style={{ tabSize: 2 }}
+                  className="w-full h-full resize-none border-0 rounded-none font-mono text-sm focus-visible:ring-0 p-6"
+                  onKeyDown={handleKeyDown}
+                  style={{ tabSize: 2 }}
+                />
+              )}
             />
           </div>
           <div className="border-t px-6 py-2 bg-muted/30 text-xs text-muted-foreground">
@@ -171,7 +212,10 @@ graph TD
           <div className={`overflow-y-auto p-6 bg-muted/20 ${showDocs ? 'w-1/3 border-r' : 'w-1/2'}`}>
             <div className="max-w-3xl mx-auto">
               <div className="markdown-content">
-                <ReactMarkdown
+                <form.Subscribe
+                  selector={(state) => state.values.content}
+                  children={(content) => (
+                    <ReactMarkdown
                   components={{
                     // Customize paragraphs
                     p: ({ children }) => <p className="mb-4 leading-relaxed">{children}</p>,
@@ -268,10 +312,12 @@ graph TD
                     tr: ({ children }: any) => <tr className="border-b border-border">{children}</tr>,
                     th: ({ children }: any) => <th className="border border-border px-4 py-2 text-left font-semibold">{children}</th>,
                     td: ({ children }: any) => <td className="border border-border px-4 py-2">{children}</td>,
-                  }}
-                >
-                    {content || '*Start typing to see preview...*'}
-                  </ReactMarkdown>
+                      }}
+                    >
+                      {content || '*Start typing to see preview...*'}
+                    </ReactMarkdown>
+                  )}
+                />
               </div>
             </div>
           </div>
@@ -284,6 +330,6 @@ graph TD
           </div>
         )}
       </div>
-    </div>
+    </form>
   );
 }
