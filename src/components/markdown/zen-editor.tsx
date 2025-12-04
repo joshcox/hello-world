@@ -5,7 +5,7 @@ import { useForm } from '@tanstack/react-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { X, Save, BookOpen } from 'lucide-react';
-import { CherryEditor } from './cherry-editor';
+import { MarkdownEditor } from './markdown-editor';
 import { MermaidDocsPane } from './mermaid/mermaid-docs-pane';
 
 interface ZenEditorProps {
@@ -143,7 +143,7 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
       <div className="flex-1 flex overflow-hidden">
         {/* Cherry Editor with built-in preview */}
         <div className={`flex-1 flex flex-col ${showDocs ? 'border-r' : ''}`}>
-          <CherryEditor
+          <MarkdownEditor
             value={markdownContent}
             onChange={(markdown) => setMarkdownContent(markdown)}
             height="100%"
