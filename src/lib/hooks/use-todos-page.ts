@@ -126,22 +126,15 @@ export function useTodosPage() {
   };
 
   // TodoDetail handlers
-  const handleEditChange = (field: 'title' | 'description' | 'dueDate', value: string | Date | null) => {
-    setEditValues(prev => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-
   const handleDetailToggle = async () => {
     if (selectedTodo?.id) {
       await handleToggleTodo(selectedTodo.id);
     }
   };
 
-  const handleDetailSave = async () => {
+  const handleDetailSave = async (values: { title: string; description: string; dueDate: Date | null }) => {
     if (selectedTodo?.id) {
-      await handleUpdateTodo(selectedTodo.id, editValues);
+      await handleUpdateTodo(selectedTodo.id, values);
       updateEditParam(false);
     }
   };
@@ -204,7 +197,6 @@ export function useTodosPage() {
     handleDetailCancel,
     handleDetailDelete,
     handleDetailEdit,
-    handleEditChange,
     handleSidebarToggle,
     
     // Pending states

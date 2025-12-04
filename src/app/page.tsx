@@ -27,7 +27,6 @@ export default function TodosPage() {
     handleDetailCancel,
     handleDetailDelete,
     handleDetailEdit,
-    handleEditChange,
     handleSidebarToggle,
     isPending,
   } = useTodosPage();
@@ -129,7 +128,6 @@ export default function TodosPage() {
             variant="edit-todo"
             todo={selectedTodo}
             editValues={editValues}
-            onEditChange={handleEditChange}
             onToggle={handleDetailToggle}
             onSave={handleDetailSave}
             onCancel={handleDetailCancel}

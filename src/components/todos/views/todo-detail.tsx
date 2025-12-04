@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DueDate } from '@/components/ui/due-date';
 import { Trash2, Edit2, Save, X } from 'lucide-react';
+import { useForm } from '@tanstack/react-form';
 
 // No Todo Selected Variant
 interface NoTodoSelectedProps {
@@ -31,9 +32,8 @@ interface EditTodoProps {
     description: string;
     dueDate: Date | null;
   };
-  onEditChange: (field: 'title' | 'description' | 'dueDate', value: string | Date | null) => void;
   onToggle: () => Promise<void>;
-  onSave: () => Promise<void>;
+  onSave: (values: { title: string; description: string; dueDate: Date | null }) => Promise<void>;
   onCancel: () => void;
   isPending: {
     toggle: boolean;
@@ -44,66 +44,129 @@ interface EditTodoProps {
 function EditTodo({
   todo,
   editValues,
-  onEditChange,
   onToggle,
   onSave,
   onCancel,
   isPending,
 }: EditTodoProps) {
+  const form = useForm({
+    defaultValues: editValues,
+    onSubmit: async ({ value }) => {
+      await onSave(value);
+    },
+  });
+
   return (
     <div className="flex h-full flex-col">
       <div className="border-b p-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3 flex-1">
-            <Checkbox
-              checked={todo.completed}
-              onCheckedChange={onToggle}
-              disabled={isPending.toggle}
-            />
-            <div className="flex-1 space-y-2">
-              <Input
-                value={editValues.title}
-                onChange={(e) => onEditChange('title', e.target.value)}
-                placeholder="Todo title"
-                className="font-medium"
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            form.handleSubmit();
+          }}
+        >
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-3 flex-1">
+              <Checkbox
+                checked={todo.completed}
+                onCheckedChange={onToggle}
+                disabled={isPending.toggle}
               />
-              <Input
-                value={editValues.description}
-                onChange={(e) => onEditChange('description', e.target.value)}
-                placeholder="Description (optional)"
-                className="text-sm"
-              />
-              <Input
-                type="datetime-local"
-                value={editValues.dueDate ? new Date(editValues.dueDate.getTime() - editValues.dueDate.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ''}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  onEditChange('dueDate', value ? new Date(value) : null);
-                }}
-                placeholder="Due date (optional)"
-                className="text-sm"
-              />
+              <div className="flex-1 space-y-2">
+                <form.Field
+                  name="title"
+                  validators={{
+                    onChange: ({ value }) =>
+                      !value || value.trim().length === 0
+                        ? 'Title is required'
+                        : undefined,
+                  }}
+                >
+                  {(field) => (
+                    <div>
+                      <Input
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        placeholder="Todo title"
+                        className="font-medium"
+                      />
+                      {field.state.meta.errors.length > 0 && (
+                        <p className="text-sm text-destructive mt-1">
+                          {field.state.meta.errors[0]}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </form.Field>
+
+                <form.Field name="description">
+                  {(field) => (
+                    <Input
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      placeholder="Description (optional)"
+                      className="text-sm"
+                    />
+                  )}
+                </form.Field>
+
+                <form.Field name="dueDate">
+                  {(field) => (
+                    <Input
+                      type="datetime-local"
+                      value={
+                        field.state.value
+                          ? new Date(
+                              field.state.value.getTime() -
+                                field.state.value.getTimezoneOffset() * 60000
+                            )
+                              .toISOString()
+                              .slice(0, 16)
+                          : ''
+                      }
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        field.handleChange(value ? new Date(value) : null);
+                      }}
+                      onBlur={field.handleBlur}
+                      placeholder="Due date (optional)"
+                      className="text-sm"
+                    />
+                  )}
+                </form.Field>
+              </div>
+            </div>
+            <div className="flex gap-2 ml-4">
+              <form.Subscribe
+                selector={(state) => [state.canSubmit, state.isSubmitting]}
+              >
+                {([canSubmit, isSubmitting]) => (
+                  <>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={!canSubmit || isPending.update || isSubmitting}
+                    >
+                      <Save className="h-4 w-4 mr-2" />
+                      {isSubmitting || isPending.update ? 'Saving...' : 'Save'}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={onCancel}
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Cancel
+                    </Button>
+                  </>
+                )}
+              </form.Subscribe>
             </div>
           </div>
-          <div className="flex gap-2 ml-4">
-            <Button
-              size="sm"
-              onClick={onSave}
-              disabled={isPending.update}
-            >
-              <Save className="h-4 w-4 mr-2" />
-              Save
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={onCancel}
-            >
-              <X className="h-4 w-4 mr-2" />
-              Cancel
-            </Button>
-          </div>
-        </div>
+        </form>
       </div>
 
       <div className="flex-1 overflow-y-auto p-6">
