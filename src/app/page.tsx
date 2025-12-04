@@ -1,181 +1,36 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useTodos, useToggleTodo, useCreateTodo, useUpdateTodo, useDeleteTodo } from '@/lib/query/use-todos';
 import { TodoDetail } from '@/components/todos/views/todo-detail';
 import { TodoSidebarItem } from '@/components/todos/views/todo-sidebar-item';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { Loader2, Plus, Search } from 'lucide-react';
-import { pick } from '@/lib/pick';
-import { Prettify } from '@/lib/types';
+import { useTodosPage } from '@/lib/hooks/use-todos-page';
 
 export default function TodosPage() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const { data: todos, isLoading, error } = useTodos();
-  const createMutation = useCreateTodo();
-  const toggleMutation = useToggleTodo();
-  const updateMutation = useUpdateTodo();
-  const deleteMutation = useDeleteTodo();
-  const [searchQuery, setSearchQuery] = useState('');
-  
-  // Get selected todo ID and edit state from URL
-  const todoIdParam = searchParams.get('todo');
-  const selectedTodoId = todoIdParam ? parseInt(todoIdParam, 10) : null;
-  const isEditing = searchParams.get('edit') === 'true';
-  
-  // Edit state for TodoDetail
-  const [editValues, setEditValues] = useState({
-    title: '',
-    description: '',
-    dueDate: null as Date | null,
-  });
-  
-  // Filter todos based on search query
-  const filteredTodos = useMemo(() => {
-    if (!todos) return [];
-    if (!searchQuery.trim()) return todos;
-    
-    const query = searchQuery.toLowerCase();
-    return todos.filter(todo => {
-      // Search in title
-      if (todo.title.toLowerCase().includes(query)) return true;
-      
-      // Search in description
-      if (todo.description && todo.description.toLowerCase().includes(query)) return true;
-      
-      return false;
-    });
-  }, [todos, searchQuery]);
-  
-  // Validate that the selected todo exists
-  const selectedTodo = todos?.find(t => t.id === selectedTodoId) || null;
-  
-  // Sync edit values when todo ID changes or when entering edit mode
-  useEffect(() => {
-    if (selectedTodo) {
-      setEditValues({
-        title: selectedTodo.title,
-        description: selectedTodo.description || '',
-        dueDate: selectedTodo.dueDate || null,
-      });
-    } else {
-      // Clear edit values when no todo is selected
-      setEditValues({
-        title: '',
-        description: '',
-        dueDate: null,
-      });
-    }
-  }, [selectedTodoId, isEditing]); // Sync when todo ID changes or when entering edit mode
-  
-  // Clear invalid todo ID from URL
-  useEffect(() => {
-    if (selectedTodoId && !selectedTodo && todos && todos.length > 0) {
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete('todo');
-      params.delete('edit');
-      router.replace(`/?${params.toString()}`, { scroll: false });
-    }
-  }, [selectedTodoId, selectedTodo, todos, searchParams, router]);
-
-  // Update URL when selection changes
-  const setSelectedTodoId = (id: number | null) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (id) {
-      params.set('todo', id.toString());
-      // Clear edit mode when selecting a different todo
-      params.delete('edit');
-    } else {
-      params.delete('todo');
-      params.delete('edit');
-    }
-    router.push(`/?${params.toString()}`, { scroll: false });
-  };
-  
-  // Update edit param in URL
-  const updateEditParam = (editing: boolean) => {
-    const params = new URLSearchParams(searchParams.toString());
-    if (editing) {
-      params.set('edit', 'true');
-    } else {
-      params.delete('edit');
-    }
-    router.push(`/?${params.toString()}`, { scroll: false });
-  };
-  
-  // Promise-based mutation handlers using mutateAsync
-  const handleToggleTodo = async (id: number): Promise<void> => {
-    await toggleMutation.mutateAsync(id);
-  };
-  
-  const handleUpdateTodo = async (id: number, data: { title: string; description: string; dueDate: Date | null }): Promise<void> => {
-    await updateMutation.mutateAsync({
-      id,
-      title: data.title,
-      description: data.description,
-      dueDate: data.dueDate,
-    });
-  };
-  
-  const handleDeleteTodo = async (id: number): Promise<void> => {
-    await deleteMutation.mutateAsync(id);
-    // Clear URL params when deleting
-    const params = new URLSearchParams(searchParams.toString());
-    params.delete('todo');
-    params.delete('edit');
-    router.push(`/?${params.toString()}`, { scroll: false });
-  };
-  
-  // TodoDetail handlers
-  const handleEditChange = (field: 'title' | 'description' | 'dueDate', value: string | Date | null) => {
-    setEditValues(prev => ({
-      ...prev,
-      [field]: value,
-    }));
-  };
-  
-  const handleDetailToggle = async () => {
-    if (selectedTodo?.id) {
-      await handleToggleTodo(selectedTodo.id);
-    }
-  };
-  
-  const handleDetailSave = async () => {
-    if (selectedTodo?.id) {
-      await handleUpdateTodo(selectedTodo.id, editValues);
-      updateEditParam(false);
-    }
-  };
-  
-  const handleDetailCancel = () => {
-    if (selectedTodo) {
-      const picked = pick(selectedTodo, ['title', 'description', 'dueDate'], { description: '' });
-      type foo = Prettify<typeof picked>;
-      setEditValues(picked);
-    }
-    updateEditParam(false);
-  };
-  
-  const handleDetailDelete = async () => {
-    if (selectedTodo?.id && confirm('Are you sure you want to delete this todo?')) {
-      await handleDeleteTodo(selectedTodo.id);
-    }
-  };
-  
-  const handleDetailEdit = () => {
-    if (selectedTodo) {
-      setEditValues({
-        title: selectedTodo.title,
-        description: selectedTodo.description || '',
-        dueDate: selectedTodo.dueDate || null,
-      });
-      updateEditParam(true);
-    }
-  };
+  const {
+    todos,
+    filteredTodos,
+    selectedTodo,
+    isLoading,
+    error,
+    searchQuery,
+    setSearchQuery,
+    editValues,
+    isEditing,
+    selectedTodoId,
+    setSelectedTodoId,
+    handleCreateTodo,
+    handleDetailToggle,
+    handleDetailSave,
+    handleDetailCancel,
+    handleDetailDelete,
+    handleDetailEdit,
+    handleEditChange,
+    handleSidebarToggle,
+    isPending,
+  } = useTodosPage();
 
   if (isLoading) {
     return (
@@ -201,17 +56,6 @@ export default function TodosPage() {
     );
   }
 
-  const handleCreateTodo = async () => {
-    // Create a new todo with a default title, then open it in edit mode
-    const newTodo = await createMutation.mutateAsync({ title: 'New Todo' });
-    if (newTodo?.id) {
-      const params = new URLSearchParams();
-      params.set('todo', newTodo.id.toString());
-      params.set('edit', 'true');
-      router.push(`/?${params.toString()}`);
-    }
-  };
-
   return (
     <div className="flex h-full">
       {/* Nested Sidebar */}
@@ -224,11 +68,11 @@ export default function TodosPage() {
               size="sm"
               variant="ghost"
               onClick={handleCreateTodo}
-              disabled={createMutation.isPending}
+              disabled={isPending.create}
               className="h-8 w-8 p-0"
               title="Create new todo"
             >
-              {createMutation.isPending ? (
+              {isPending.create ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Plus className="h-4 w-4" />
@@ -247,7 +91,7 @@ export default function TodosPage() {
           </div>
         </div>
         <div className="flex-1 overflow-y-auto">
-          {!todos || todos.length === 0 ? (
+          {todos.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">
               <p className="text-sm">No todos yet</p>
               <p className="text-xs mt-1">Click + to create your first todo</p>
@@ -266,7 +110,7 @@ export default function TodosPage() {
                   onClick={() => setSelectedTodoId(todo.id || null)}
                   onToggle={() => {
                     if (todo.id) {
-                      toggleMutation.mutate(todo.id);
+                      handleSidebarToggle(todo.id);
                     }
                   }}
                 />
@@ -278,22 +122,36 @@ export default function TodosPage() {
 
       {/* Detail View */}
       <div className="flex-1 flex flex-col">
-        <TodoDetail
-          todo={selectedTodo}
-          isEditing={isEditing}
-          editValues={editValues}
-          onEditChange={handleEditChange}
-          onToggle={handleDetailToggle}
-          onSave={handleDetailSave}
-          onCancel={handleDetailCancel}
-          onDelete={handleDetailDelete}
-          onEdit={handleDetailEdit}
-          isPending={{
-            toggle: toggleMutation.isPending,
-            update: updateMutation.isPending,
-            delete: deleteMutation.isPending,
-          }}
-        />
+        {!selectedTodo ? (
+          <TodoDetail variant="no-todo-selected" />
+        ) : isEditing ? (
+          <TodoDetail
+            variant="edit-todo"
+            todo={selectedTodo}
+            editValues={editValues}
+            onEditChange={handleEditChange}
+            onToggle={handleDetailToggle}
+            onSave={handleDetailSave}
+            onCancel={handleDetailCancel}
+            isPending={{
+              toggle: isPending.toggle,
+              update: isPending.update,
+            }}
+          />
+        ) : selectedTodo ? (
+          <TodoDetail
+            variant="view-todo"
+            todo={selectedTodo}
+            onToggle={handleDetailToggle}
+            onDelete={handleDetailDelete}
+            onEdit={handleDetailEdit}
+            isPending={{
+              toggle: isPending.toggle,
+              delete: isPending.delete,
+              update: isPending.update,
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );
