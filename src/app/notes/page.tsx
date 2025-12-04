@@ -4,10 +4,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useNotes, useCreateNote } from '@/lib/query/use-notes';
 import { NoteDetail } from '@/components/notes/note-detail';
+import { Sidebar } from '@/components/ui/sidebar';
 import { Card } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Loader2, Plus, Search } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Note } from '@/lib/models/note-model';
 
 export default function NotesPage() {
@@ -115,61 +114,27 @@ export default function NotesPage() {
   return (
     <div className="flex h-full">
       {/* Nested Sidebar */}
-      <div className="w-80 border-r bg-background flex flex-col">
-        {/* Header with search and add button */}
-        <div className="border-b p-3 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">Notes</h2>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={handleCreateNote}
-              disabled={createMutation.isPending}
-              className="h-8 w-8 p-0"
-              title="Create new note"
-            >
-              {createMutation.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Plus className="h-4 w-4" />
-              )}
-            </Button>
-          </div>
-          <div className="relative">
-            <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="text"
-              placeholder="Search notes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 h-8 text-sm"
-            />
-          </div>
-        </div>
-        <div className="flex-1 overflow-y-auto">
-          {!notes || notes.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">
-              <p className="text-sm">No notes yet</p>
-              <p className="text-xs mt-1">Click + to create your first note</p>
-            </div>
-          ) : filteredNotes.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">
-              <p className="text-sm">No notes match your search</p>
-            </div>
-          ) : (
-            <div className="p-2">
-              {filteredNotes.map((note) => (
-                <NoteSidebarItem
-                  key={note.id}
-                  note={note}
-                  isSelected={note.id === selectedNoteId}
-                  onClick={() => setSelectedNoteId(note.id || null)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+      <Sidebar
+        title="Notes"
+        searchPlaceholder="Search notes..."
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+        onCreate={handleCreateNote}
+        isCreating={createMutation.isPending}
+        items={notes || []}
+        filteredItems={filteredNotes}
+        renderItem={(note) => (
+          <NoteSidebarItem
+            key={note.id}
+            note={note}
+            isSelected={note.id === selectedNoteId}
+            onClick={() => setSelectedNoteId(note.id || null)}
+          />
+        )}
+        emptyMessage="No notes yet"
+        emptyHint="Click + to create your first note"
+        noMatchMessage="No notes match your search"
+      />
 
       {/* Detail View */}
       <div className="flex-1 flex flex-col">

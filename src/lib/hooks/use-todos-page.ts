@@ -125,7 +125,7 @@ export function useTodosPage() {
     }
   };
 
-  // TodoDetail handlers
+  // Todo handlers
   const handleDetailToggle = async () => {
     if (selectedTodo?.id) {
       await handleToggleTodo(selectedTodo.id);

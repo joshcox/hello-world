@@ -1,4 +1,4 @@
-import { Todo } from '@/lib/models/todo-model';
+import { Todo as TodoModel } from '@/lib/models/todo-model';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -7,26 +7,64 @@ import { DueDate } from '@/components/ui/due-date';
 import { Trash2, Edit2, Save, X } from 'lucide-react';
 import { useForm } from '@tanstack/react-form';
 
-// No Todo Selected Variant
-interface NoTodoSelectedProps {
-  variant: 'no-todo-selected';
+// Sidebar Variant
+interface SidebarTodoProps {
+  variant: 'sidebar';
+  todo: TodoModel;
+  isSelected: boolean;
+  onClick: () => void;
+  onToggle: () => void;
 }
 
-function NoTodoSelected(_props: NoTodoSelectedProps) {
+function SidebarTodo({
+  todo,
+  isSelected,
+  onClick,
+  onToggle,
+}: SidebarTodoProps) {
+  const handleToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onToggle();
+  };
+
   return (
-    <div className="flex h-full items-center justify-center p-8">
-      <div className="text-center text-muted-foreground">
-        <p className="text-lg font-medium">Select a todo to view details</p>
-        <p className="text-sm mt-2">Choose a todo from the sidebar to see its details here</p>
+    <Card
+      className={`p-3 mb-2 cursor-pointer transition-colors ${
+        isSelected ? 'bg-primary/10 border-primary' : 'hover:bg-accent'
+      }`}
+      onClick={onClick}
+    >
+      <div className="flex items-start gap-2">
+        <Checkbox
+          checked={todo.completed}
+          onCheckedChange={onToggle}
+          onClick={handleToggle}
+          className="mt-0.5"
+        />
+        <div className="flex-1 min-w-0">
+          <h3
+            className={`text-sm font-medium truncate ${
+              todo.completed ? 'line-through text-muted-foreground' : ''
+            }`}
+          >
+            {todo.title}
+          </h3>
+          {todo.description && (
+            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+              {todo.description}
+            </p>
+          )}
+          <DueDate dueDate={todo.dueDate} completed={todo.completed} />
+        </div>
       </div>
-    </div>
+    </Card>
   );
 }
 
 // Edit Todo Variant
 interface EditTodoProps {
   variant: 'edit-todo';
-  todo: Todo;
+  todo: TodoModel;
   editValues: {
     title: string;
     description: string;
@@ -207,7 +245,7 @@ function EditTodo({
 // View Todo Variant
 interface ViewTodoProps {
   variant: 'view-todo';
-  todo: Todo;
+  todo: TodoModel;
   onToggle: () => Promise<void>;
   onDelete: () => Promise<void>;
   onEdit: () => void;
@@ -304,16 +342,16 @@ function ViewTodo({
 }
 
 // Discriminated union type
-export type TodoDetailProps =
-  | NoTodoSelectedProps
+export type TodoProps =
+  | SidebarTodoProps
   | EditTodoProps
   | ViewTodoProps;
 
 // Main component that dispatches based on variant
-export function TodoDetail(props: TodoDetailProps) {
+export function Todo(props: TodoProps) {
   switch (props.variant) {
-    case 'no-todo-selected':
-      return <NoTodoSelected {...props} />;
+    case 'sidebar':
+      return <SidebarTodo {...props} />;
     case 'edit-todo':
       return <EditTodo {...props} />;
     case 'view-todo':
