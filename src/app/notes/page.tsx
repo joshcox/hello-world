@@ -1,11 +1,10 @@
 'use client';
 
-import { NoteDetail } from '@/components/notes/note-detail';
+import { Note } from '@/components/ui/note';
 import { Sidebar } from '@/components/ui/sidebar';
 import { Card } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
 import { useNotesPage } from '@/lib/hooks/use-notes-page';
-import { NoteSidebarItem } from '@/components/notes/note-sidebar-item';
 
 export default function NotesPage() {
   const {
@@ -65,8 +64,9 @@ export default function NotesPage() {
         items={notes}
         filteredItems={filteredNotes}
         renderItem={(note) => (
-          <NoteSidebarItem
+          <Note
             key={note.id}
+            variant="sidebar"
             note={note}
             isSelected={note.id === selectedNoteId}
             onClick={() => setSelectedNoteId(note.id || null)}
@@ -79,17 +79,31 @@ export default function NotesPage() {
 
       {/* Detail View */}
       <div className="flex-1 flex flex-col">
-        <NoteDetail
+        {!selectedNote ? (
+          <div className="flex h-full items-center justify-center p-8">
+            <div className="text-center text-muted-foreground">
+              <p className="text-lg font-medium">Select a note to view details</p>
+              <p className="text-sm mt-2">Choose a note from the sidebar to see its details here</p>
+            </div>
+          </div>
+        ) : isZenMode ? (
+          <Note
+            variant="edit"
           note={selectedNote}
-          isZenMode={isZenMode}
           editValues={editValues}
-          onClose={() => setSelectedNoteId(null)}
+            onSave={handleZenSave}
+            onCancel={handleZenCancel}
+            isPending={isPending}
+          />
+        ) : (
+          <Note
+            variant="view"
+            note={selectedNote}
+            onEdit={handleZenMode}
           onDelete={handleDetailDelete}
-          onZenMode={handleZenMode}
-          onZenSave={handleZenSave}
-          onZenCancel={handleZenCancel}
           isPending={isPending}
         />
+        )}
       </div>
     </div>
   );
