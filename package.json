@@ -30,10 +30,12 @@
     "drizzle-orm": "^0.44.7",
     "drizzle-zod": "^0.8.3",
     "lucide-react": "^0.555.0",
+    "mermaid": "^11.12.2",
     "next": "16.0.5",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "react-hook-form": "^7.67.0",
+    "react-markdown": "^10.1.0",
     "tailwind-merge": "^3.4.0",
     "zod": "^4.1.13"
   },

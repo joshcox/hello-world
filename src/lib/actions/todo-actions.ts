@@ -19,15 +19,19 @@ export async function createTodo(formData: FormData) {
   try {
     const title = formData.get('title') as string;
     const description = formData.get('description') as string;
+    const dueDateStr = formData.get('dueDate') as string | null;
 
     if (!title?.trim()) {
       return { success: false, error: 'Title is required' };
     }
 
+    const dueDate = dueDateStr ? new Date(dueDateStr) : null;
+
     const todo = await todoModel.create({
       title: title.trim(),
       description: description?.trim() || undefined,
       completed: false,
+      dueDate,
     });
 
     revalidatePath('/');
@@ -43,15 +47,19 @@ export async function updateTodo(id: number, formData: FormData) {
     const title = formData.get('title') as string;
     const description = formData.get('description') as string;
     const completed = formData.get('completed') === 'true';
+    const dueDateStr = formData.get('dueDate') as string | null;
 
     if (!title?.trim()) {
       return { success: false, error: 'Title is required' };
     }
 
+    const dueDate = dueDateStr ? new Date(dueDateStr) : null;
+
     const todo = await todoModel.update(id, {
       title: title.trim(),
       description: description?.trim() || undefined,
       completed,
+      dueDate,
     });
 
     if (!todo) {

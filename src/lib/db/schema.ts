@@ -5,6 +5,7 @@ export const todos = sqliteTable('todos', {
   title: text('title').notNull(),
   description: text('description'),
   completed: integer('completed', { mode: 'boolean' }).notNull().default(false),
+  dueDate: integer('due_date', { mode: 'timestamp' }),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
   updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull(),
 });

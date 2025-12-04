@@ -1,0 +1,20 @@
+---
+alwaysApply: true
+---
+
+# Architecture
+
+## MVP Pattern: Connected vs Pure Components
+
+**Connected/Container Components (Presenters):**
+- Handle data retrieval (React Query hooks, server actions)
+- Manage state and routing
+- Orchestrate behavior
+- Located in `src/app/` (pages) or `src/components/{domain}/presenters/`
+
+**Pure/View Components:**
+- Receive data and callbacks as props
+- No direct data fetching or state management
+- Located in `src/components/{domain}/views/`
+
+**Rule:** Data retrieval and management happens at the connected/container level. Containers pass data and behavior as props to pure components.

@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, CheckSquare, FileText } from 'lucide-react';
+import { CheckSquare, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navigation = [
-  { name: 'Home', href: '/', icon: Home },
-  { name: 'Todos', href: '/todos', icon: CheckSquare },
+  { name: 'Todos', href: '/', icon: CheckSquare },
   { name: 'Notes', href: '/notes', icon: FileText },
 ];
 

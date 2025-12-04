@@ -8,6 +8,7 @@ export const TodoSchema = z.object({
   title: z.string().min(1, 'Title is required'),
   description: z.string().optional(),
   completed: z.boolean().default(false),
+  dueDate: z.date().nullable().optional(),
   createdAt: z.date().optional(),
   updatedAt: z.date().optional(),
 });
@@ -20,6 +21,7 @@ export class TodoModel {
     return result.map(todo => ({
       ...todo,
       description: todo.description || undefined,
+      dueDate: todo.dueDate ? new Date(todo.dueDate) : null,
       createdAt: new Date(todo.createdAt),
       updatedAt: new Date(todo.updatedAt),
     }));
@@ -33,6 +35,7 @@ export class TodoModel {
     return {
       ...todo,
       description: todo.description || undefined,
+      dueDate: todo.dueDate ? new Date(todo.dueDate) : null,
       createdAt: new Date(todo.createdAt),
       updatedAt: new Date(todo.updatedAt),
     };
@@ -44,6 +47,7 @@ export class TodoModel {
       title: data.title,
       description: data.description,
       completed: data.completed,
+      dueDate: data.dueDate || null,
       createdAt: now,
       updatedAt: now,
     }).returning();
@@ -52,6 +56,7 @@ export class TodoModel {
     return {
       ...todo,
       description: todo.description || undefined,
+      dueDate: todo.dueDate ? new Date(todo.dueDate) : null,
       createdAt: new Date(todo.createdAt),
       updatedAt: new Date(todo.updatedAt),
     };
@@ -66,6 +71,7 @@ export class TodoModel {
     if (data.title !== undefined) updateData.title = data.title;
     if (data.description !== undefined) updateData.description = data.description;
     if (data.completed !== undefined) updateData.completed = data.completed;
+    if (data.dueDate !== undefined) updateData.dueDate = data.dueDate || null;
 
     const result = await db
       .update(todos)
@@ -79,6 +85,7 @@ export class TodoModel {
     return {
       ...todo,
       description: todo.description || undefined,
+      dueDate: todo.dueDate ? new Date(todo.dueDate) : null,
       createdAt: new Date(todo.createdAt),
       updatedAt: new Date(todo.updatedAt),
     };
