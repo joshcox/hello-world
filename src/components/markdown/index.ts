@@ -1,5 +1,7 @@
 // Markdown domain exports
 export { MarkdownRenderer } from './markdown-renderer';
+export { CherryEditor } from './cherry-editor';
+export { CherryPreview } from './cherry-preview';
 export { ZenEditor } from './zen-editor';
 export { MermaidDiagram } from './mermaid/mermaid-diagram';
 export { MermaidErrorBoundary } from './mermaid/mermaid-error-boundary';

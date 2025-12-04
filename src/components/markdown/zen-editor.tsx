@@ -1,12 +1,11 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { X, Eye, EyeOff, Save, BookOpen } from 'lucide-react';
-import { MarkdownRenderer } from './markdown-renderer';
+import { X, Save, BookOpen } from 'lucide-react';
+import { CherryEditor } from './cherry-editor';
 import { MermaidDocsPane } from './mermaid/mermaid-docs-pane';
 
 interface ZenEditorProps {
@@ -19,9 +18,8 @@ interface ZenEditorProps {
 }
 
 export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsProp, onSave, onCancel, isSaving = false }: ZenEditorProps) {
-  const [showPreview, setShowPreview] = useState(true);
   const [showDocs, setShowDocs] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const [markdownContent, setMarkdownContent] = useState(contentProp);
 
   const form = useForm({
     defaultValues: {
@@ -39,9 +37,17 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
     form.setFieldValue('title', titleProp);
     form.setFieldValue('content', contentProp);
     form.setFieldValue('tags', tagsProp);
+    setMarkdownContent(contentProp);
   }, [titleProp, contentProp, tagsProp, form]);
 
+  // Sync markdown content with form
+  useEffect(() => {
+    form.setFieldValue('content', markdownContent);
+  }, [markdownContent, form]);
+
   const handleSave = () => {
+    // Ensure form has latest markdown content before submitting
+    form.setFieldValue('content', markdownContent);
     form.handleSubmit();
   };
 
@@ -55,10 +61,6 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
     if ((e.metaKey || e.ctrlKey) && e.key === 'm') {
       e.preventDefault();
       setShowDocs(!showDocs);
-    }
-    // Escape to exit (but only if not typing)
-    if (e.key === 'Escape' && !e.shiftKey) {
-      // Don't exit on Escape, let user use the button
     }
   };
 
@@ -82,7 +84,7 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
                 onBlur={field.handleBlur}
                 placeholder="Note title..."
                 className="text-lg font-semibold border-0 focus-visible:ring-0 shadow-none px-0"
-                onKeyDown={handleKeyDown}
+                onKeyDown={(e) => handleKeyDown(e)}
               />
             )}
           />
@@ -96,22 +98,13 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
                   onBlur={field.handleBlur}
                   placeholder="Tags (comma-separated)"
                   className="text-sm w-48"
-                  onKeyDown={handleKeyDown}
+                  onKeyDown={(e) => handleKeyDown(e)}
                 />
               )}
             />
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => setShowPreview(!showPreview)}
-            title={showPreview ? 'Hide preview' : 'Show preview'}
-          >
-            {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </Button>
           <Button
             type="button"
             size="sm"
@@ -146,59 +139,20 @@ export function ZenEditor({ title: titleProp, content: contentProp, tags: tagsPr
         </div>
       </div>
 
-      {/* Editor, Preview, and Docs */}
+      {/* Editor and Docs */}
       <div className="flex-1 flex overflow-hidden">
-        {/* Editor */}
-        <div className={`flex-1 flex flex-col ${showPreview || showDocs ? 'border-r' : ''}`}>
-          <div className="flex-1 overflow-hidden relative">
-            <form.Field
-              name="content"
-              children={(field) => (
-                <Textarea
-                  ref={textareaRef}
-                  value={field.state.value}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  onBlur={field.handleBlur}
-                  placeholder="Start writing your markdown note here...
-
-# Heading
-## Subheading
-
-- List item
-- Another item
-
-**Bold text** and *italic text*
-
-\`\`\`mermaid
-graph TD
-    A[Start] --> B[End]
-\`\`\`
-"
-                  className="w-full h-full resize-none border-0 rounded-none font-mono text-sm focus-visible:ring-0 p-6"
-                  onKeyDown={handleKeyDown}
-                  style={{ tabSize: 2 }}
-                />
-              )}
-            />
-          </div>
+        {/* Cherry Editor with built-in preview */}
+        <div className={`flex-1 flex flex-col ${showDocs ? 'border-r' : ''}`}>
+          <CherryEditor
+            value={markdownContent}
+            onChange={(markdown) => setMarkdownContent(markdown)}
+            height="100%"
+            className="flex-1"
+          />
           <div className="border-t px-6 py-2 bg-muted/30 text-xs text-muted-foreground">
             <span>Tip: Press Cmd/Ctrl + S to save, Cmd/Ctrl + M for Mermaid docs</span>
           </div>
         </div>
-
-        {/* Preview */}
-        {showPreview && (
-          <div className={`overflow-y-auto p-6 bg-muted/20 ${showDocs ? 'w-1/3 border-r' : 'w-1/2'}`}>
-            <div className="max-w-3xl mx-auto">
-              <form.Subscribe
-                selector={(state) => state.values.content}
-                children={(content) => (
-                  <MarkdownRenderer content={content || '*Start typing to see preview...*'} />
-                )}
-              />
-            </div>
-          </div>
-        )}
 
         {/* Mermaid Documentation Pane */}
         {showDocs && (

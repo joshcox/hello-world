@@ -4,8 +4,17 @@ import { Note as NoteModel } from '@/lib/models/note-model';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Trash2, Maximize2 } from 'lucide-react';
-import { MarkdownRenderer } from '@/components/markdown/markdown-renderer';
-import { ZenEditor } from '@/components/markdown/zen-editor';
+import dynamic from 'next/dynamic';
+
+const CherryPreview = dynamic(
+  () => import('@/components/markdown/cherry-preview').then((mod) => mod.CherryPreview),
+  { ssr: false, loading: () => <div className="h-20 animate-pulse bg-muted/20 rounded" /> }
+);
+
+const ZenEditor = dynamic(
+  () => import('@/components/markdown/zen-editor').then((mod) => mod.ZenEditor),
+  { ssr: false, loading: () => <div className="fixed inset-0 bg-background z-50" /> }
+);
 
 // Sidebar Variant
 interface SidebarNoteProps {
@@ -125,7 +134,7 @@ function ViewNote({
 
       <div className="flex-1 overflow-y-auto p-6">
         <div className="space-y-4">
-          {note.content && <MarkdownRenderer content={note.content} />}
+          {note.content && <CherryPreview content={note.content} />}
           <Card className="p-4">
             <h3 className="text-sm font-medium text-muted-foreground mb-2">Details</h3>
             <div className="space-y-2 text-sm">
