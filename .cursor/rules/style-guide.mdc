@@ -1,7 +1,6 @@
 ---
-alwaysApply: true
+alwaysApply: false
 ---
-
 # Style Guide
 
 This document catalogs UI design decisions and visual patterns used throughout the codebase. Each decision is uniquely identified, described with commanding language, and linked to relevant architectural patterns.

@@ -1,7 +1,6 @@
 ---
-alwaysApply: true
+alwaysApply: false
 ---
-
 # High-Level Variants Pattern
 
 ## What's Being Achieved

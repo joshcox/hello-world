@@ -1,7 +1,6 @@
 ---
-alwaysApply: true
+alwaysApply: false
 ---
-
 # Conditional Fetching in Headless UI Hooks
 
 ## What's Being Achieved
