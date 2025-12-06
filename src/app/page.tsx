@@ -8,7 +8,7 @@ export default function HomePage() {
   
   useEffect(() => {
     router.replace('/todos');
-  }, [router]);
+  }, []);
 
   return null;
 }
