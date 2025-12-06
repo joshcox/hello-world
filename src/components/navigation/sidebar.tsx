@@ -8,8 +8,9 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 const navigation = [
-  { name: 'Todos', href: '/', icon: CheckSquare },
-  { name: 'Notes', href: '/notes', icon: FileText },
+  // todos and any child page
+  { name: 'Todos', href: '/todos', hrefRegex: /\/todos\/?/, icon: CheckSquare },
+  { name: 'Notes', href: '/notes', hrefRegex: /\/notes\/?/, icon: FileText },
 ];
 
 export function Sidebar() {
@@ -39,7 +40,7 @@ export function Sidebar() {
       </div>
       <nav className="flex-1 space-y-1 p-4">
         {navigation.map((item) => {
-          const isActive = pathname === item.href;
+          const isActive = item.hrefRegex.test(pathname);
           return (
             <Link
               key={item.name}

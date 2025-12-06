@@ -15,6 +15,19 @@ export async function getTodos() {
   }
 }
 
+export async function getTodo(id: number) {
+  try {
+    const todo = await todoModel.findById(id);
+    if (!todo) {
+      return { success: false, error: 'Todo not found' };
+    }
+    return { success: true, data: todo };
+  } catch (error) {
+    console.error('Error fetching todo:', error);
+    return { success: false, error: 'Failed to fetch todo' };
+  }
+}
+
 export async function createTodo(formData: FormData) {
   try {
     const title = formData.get('title') as string;
@@ -35,6 +48,12 @@ export async function createTodo(formData: FormData) {
     });
 
     revalidatePath('/');
+    revalidatePath('/todos');
+    if (todo.id) {
+      revalidatePath(`/todos/${todo.id}`);
+      revalidatePath(`/todos/${todo.id}/edit`);
+      revalidatePath(`/todos/${todo.id}/edit/zen`);
+    }
     return { success: true, data: todo };
   } catch (error) {
     console.error('Error creating todo:', error);
@@ -67,6 +86,10 @@ export async function updateTodo(id: number, formData: FormData) {
     }
 
     revalidatePath('/');
+    revalidatePath('/todos');
+    revalidatePath(`/todos/${id}`);
+    revalidatePath(`/todos/${id}/edit`);
+    revalidatePath(`/todos/${id}/edit/zen`);
     return { success: true, data: todo };
   } catch (error) {
     console.error('Error updating todo:', error);
@@ -83,6 +106,7 @@ export async function deleteTodo(id: number) {
     }
 
     revalidatePath('/');
+    revalidatePath('/todos');
     return { success: true };
   } catch (error) {
     console.error('Error deleting todo:', error);
@@ -103,6 +127,9 @@ export async function toggleTodo(id: number) {
     });
 
     revalidatePath('/');
+    revalidatePath('/todos');
+    revalidatePath(`/todos/${id}`);
+    revalidatePath(`/todos/${id}/edit`);
     return { success: true, data: updatedTodo };
   } catch (error) {
     console.error('Error toggling todo:', error);

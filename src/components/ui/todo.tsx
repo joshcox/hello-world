@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { DueDate } from '@/components/ui/due-date';
-import { Trash2, Edit2, Save, X } from 'lucide-react';
+import { Trash2, Edit2, Save, X, Maximize2 } from 'lucide-react';
 import { useForm } from '@tanstack/react-form';
 
 // Sidebar Variant
@@ -73,6 +73,7 @@ interface EditTodoProps {
   onToggle: () => Promise<void>;
   onSave: (values: { title: string; description: string; dueDate: Date | null }) => Promise<void>;
   onCancel: () => void;
+  onZenMode?: () => void;
   isPending: {
     toggle: boolean;
     update: boolean;
@@ -85,6 +86,7 @@ function EditTodo({
   onToggle,
   onSave,
   onCancel,
+  onZenMode,
   isPending,
 }: EditTodoProps) {
   const form = useForm({
@@ -177,6 +179,18 @@ function EditTodo({
               </div>
             </div>
             <div className="flex gap-2 ml-4">
+              {onZenMode && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={onZenMode}
+                  title="Zen Mode - Distraction-free editing"
+                >
+                  <Maximize2 className="h-4 w-4 mr-2" />
+                  Zen Mode
+                </Button>
+              )}
               <form.Subscribe
                 selector={(state) => [state.canSubmit, state.isSubmitting]}
               >

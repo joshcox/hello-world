@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getTodos, createTodo, updateTodo, deleteTodo, toggleTodo } from '../actions/todo-actions';
+import { getTodos, getTodo, createTodo, updateTodo, deleteTodo, toggleTodo } from '../actions/todo-actions';
 import { Todo } from '../models/todo-model';
 
 const TODO_QUERY_KEY = ['todos'];
+const TODO_QUERY_KEY_BY_ID = (id: number) => ['todos', id];
 
 export function useTodos() {
   return useQuery({
@@ -65,8 +66,11 @@ export function useUpdateTodo() {
       }
       return result.data;
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: TODO_QUERY_KEY });
+      if (variables.id) {
+        queryClient.invalidateQueries({ queryKey: TODO_QUERY_KEY_BY_ID(variables.id) });
+      }
     },
   });
 }
@@ -99,8 +103,24 @@ export function useToggleTodo() {
       }
       return result.data;
     },
-    onSuccess: () => {
+    onSuccess: (data, id) => {
       queryClient.invalidateQueries({ queryKey: TODO_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: TODO_QUERY_KEY_BY_ID(id) });
     },
+  });
+}
+
+export function useTodo(id: number | null) {
+  return useQuery({
+    queryKey: TODO_QUERY_KEY_BY_ID(id!),
+    queryFn: async () => {
+      if (!id) return null;
+      const result = await getTodo(id);
+      if (!result.success) {
+        throw new Error(result.error);
+      }
+      return result.data as Todo;
+    },
+    enabled: !!id,
   });
 }
