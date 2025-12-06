@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getNotes, createNote, updateNote, deleteNote } from '../actions/note-actions';
+import { getNotes, getNote, createNote, updateNote, deleteNote } from '../actions/note-actions';
 import { Note } from '../models/note-model';
 
 const NOTE_QUERY_KEY = ['notes'];
+const NOTE_QUERY_KEY_BY_ID = (id: number) => ['notes', id];
 
 export function useNotes() {
   return useQuery({
@@ -58,8 +59,11 @@ export function useUpdateNote() {
       }
       return result.data;
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: NOTE_QUERY_KEY });
+      if (variables.id) {
+        queryClient.invalidateQueries({ queryKey: NOTE_QUERY_KEY_BY_ID(variables.id) });
+      }
     },
   });
 }
@@ -78,5 +82,20 @@ export function useDeleteNote() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: NOTE_QUERY_KEY });
     },
+  });
+}
+
+export function useNote(id: number | null) {
+  return useQuery({
+    queryKey: NOTE_QUERY_KEY_BY_ID(id!),
+    queryFn: async () => {
+      if (!id) return null;
+      const result = await getNote(id);
+      if (!result.success) {
+        throw new Error(result.error);
+      }
+      return result.data as Note;
+    },
+    enabled: !!id,
   });
 }

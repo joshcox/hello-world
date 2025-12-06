@@ -10,20 +10,12 @@ export default function NotesPage() {
   const {
     notes,
     filteredNotes,
-    selectedNote,
     isLoading,
     error,
     searchQuery,
     setSearchQuery,
-    editValues,
-    isZenMode,
-    selectedNoteId,
-    setSelectedNoteId,
     handleCreateNote,
-    handleDetailDelete,
-    handleZenMode,
-    handleZenSave,
-    handleZenCancel,
+    handleNoteClick,
     isPending,
   } = useNotesPage();
 
@@ -53,7 +45,6 @@ export default function NotesPage() {
 
   return (
     <div className="flex h-full">
-      {/* Nested Sidebar */}
       <Sidebar
         title="Notes"
         searchPlaceholder="Search notes..."
@@ -68,43 +59,18 @@ export default function NotesPage() {
             key={note.id}
             variant="sidebar"
             note={note}
-            isSelected={note.id === selectedNoteId}
-            onClick={() => setSelectedNoteId(note.id || null)}
+            isSelected={false}
+            onClick={() => {
+              if (note.id) {
+                handleNoteClick(note.id);
+              }
+            }}
           />
         )}
         emptyMessage="No notes yet"
         emptyHint="Click + to create your first note"
         noMatchMessage="No notes match your search"
       />
-
-      {/* Detail View */}
-      <div className="flex-1 flex flex-col">
-        {!selectedNote ? (
-          <div className="flex h-full items-center justify-center p-8">
-            <div className="text-center text-muted-foreground">
-              <p className="text-lg font-medium">Select a note to view details</p>
-              <p className="text-sm mt-2">Choose a note from the sidebar to see its details here</p>
-            </div>
-          </div>
-        ) : isZenMode ? (
-          <Note
-            variant="edit"
-          note={selectedNote}
-          editValues={editValues}
-            onSave={handleZenSave}
-            onCancel={handleZenCancel}
-            isPending={isPending}
-          />
-        ) : (
-          <Note
-            variant="view"
-            note={selectedNote}
-            onEdit={handleZenMode}
-          onDelete={handleDetailDelete}
-          isPending={isPending}
-        />
-        )}
-      </div>
     </div>
   );
 }

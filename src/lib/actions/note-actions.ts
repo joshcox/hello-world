@@ -15,6 +15,19 @@ export async function getNotes() {
   }
 }
 
+export async function getNote(id: number) {
+  try {
+    const note = await noteModel.findById(id);
+    if (!note) {
+      return { success: false, error: 'Note not found' };
+    }
+    return { success: true, data: note };
+  } catch (error) {
+    console.error('Error fetching note:', error);
+    return { success: false, error: 'Failed to fetch note' };
+  }
+}
+
 export async function createNote(formData: FormData) {
   try {
     const title = formData.get('title') as string;
@@ -32,6 +45,12 @@ export async function createNote(formData: FormData) {
     });
 
     revalidatePath('/');
+    revalidatePath('/notes');
+    if (note.id) {
+      revalidatePath(`/notes/${note.id}`);
+      revalidatePath(`/notes/${note.id}/edit`);
+      revalidatePath(`/notes/${note.id}/edit/zen`);
+    }
     return { success: true, data: note };
   } catch (error) {
     console.error('Error creating note:', error);
@@ -60,6 +79,10 @@ export async function updateNote(id: number, formData: FormData) {
     }
 
     revalidatePath('/');
+    revalidatePath('/notes');
+    revalidatePath(`/notes/${id}`);
+    revalidatePath(`/notes/${id}/edit`);
+    revalidatePath(`/notes/${id}/edit/zen`);
     return { success: true, data: note };
   } catch (error) {
     console.error('Error updating note:', error);
@@ -76,6 +99,7 @@ export async function deleteNote(id: number) {
     }
 
     revalidatePath('/');
+    revalidatePath('/notes');
     return { success: true };
   } catch (error) {
     console.error('Error deleting note:', error);

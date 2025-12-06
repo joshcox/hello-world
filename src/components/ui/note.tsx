@@ -1,10 +1,14 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Note as NoteModel } from '@/lib/models/note-model';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Trash2, Maximize2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Trash2, Maximize2, Save, X } from 'lucide-react';
+import { useForm } from '@tanstack/react-form';
 import dynamic from 'next/dynamic';
+import { MarkdownEditor } from '../markdown/markdown-editor';
 
 const CherryPreview = dynamic(
   () => import('@/components/markdown/cherry-preview').then((mod) => mod.CherryPreview),
@@ -156,7 +160,7 @@ function ViewNote({
   );
 }
 
-// Edit Variant
+// Regular Edit Variant
 interface EditNoteProps {
   variant: 'edit';
   note: NoteModel;
@@ -165,8 +169,9 @@ interface EditNoteProps {
     content: string;
     tags: string;
   };
-  onSave: (values: { title: string; content: string; tags: string }) => void;
+  onSave: (values: { title: string; content: string; tags: string }) => Promise<void>;
   onCancel: () => void;
+  onZenMode?: () => void;
   isPending: {
     update: boolean;
   };
@@ -177,17 +182,130 @@ function EditNote({
   editValues,
   onSave,
   onCancel,
+  onZenMode,
   isPending,
 }: EditNoteProps) {
+  const form = useForm({
+    defaultValues: editValues,
+    onSubmit: async ({ value }) => {
+      await onSave(value);
+    },
+  });
+
+  // Update form values when props change
+  useEffect(() => {
+    form.setFieldValue('title', editValues.title);
+    form.setFieldValue('content', editValues.content);
+    form.setFieldValue('tags', editValues.tags);
+  }, [editValues, form]);
+
   return (
-    <ZenEditor
-      title={editValues.title}
-      content={editValues.content}
-      tags={editValues.tags}
-      onSave={onSave}
-      onCancel={onCancel}
-      isSaving={isPending.update}
-    />
+    <div className="flex h-full flex-col">
+      <div className="border-b p-6">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            form.handleSubmit();
+          }}
+        >
+          <div className="flex items-start justify-between mb-4">
+            <div className="flex-1 space-y-4">
+              <form.Field
+                name="title"
+                validators={{
+                  onChange: ({ value }) =>
+                    !value || value.trim().length === 0
+                      ? 'Title is required'
+                      : undefined,
+                }}
+              >
+                {(field) => (
+                  <div>
+                    <Input
+                      value={field.state.value}
+                      onChange={(e) => field.handleChange(e.target.value)}
+                      onBlur={field.handleBlur}
+                      placeholder="Note title"
+                      className="text-xl font-semibold"
+                    />
+                    {field.state.meta.errors.length > 0 && (
+                      <p className="text-sm text-destructive mt-1">
+                        {field.state.meta.errors[0]}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </form.Field>
+
+              <form.Field name="tags">
+                {(field) => (
+                  <Input
+                    value={field.state.value}
+                    onChange={(e) => field.handleChange(e.target.value)}
+                    onBlur={field.handleBlur}
+                    placeholder="Tags (comma-separated)"
+                    className="text-sm"
+                  />
+                )}
+              </form.Field>
+            </div>
+            <div className="flex gap-2 ml-4">
+              {onZenMode && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={onZenMode}
+                  title="Zen Mode - Distraction-free editing"
+                >
+                  <Maximize2 className="h-4 w-4 mr-2" />
+                  Zen Mode
+                </Button>
+              )}
+              <form.Subscribe
+                selector={(state) => [state.canSubmit, state.isSubmitting]}
+              >
+                {([canSubmit, isSubmitting]) => (
+                  <>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={!canSubmit || isPending.update || isSubmitting}
+                    >
+                      <Save className="h-4 w-4 mr-2" />
+                      {isSubmitting || isPending.update ? 'Saving...' : 'Save'}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={onCancel}
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Cancel
+                    </Button>
+                  </>
+                )}
+              </form.Subscribe>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div className="flex-1 overflow-hidden p-6">
+        <form.Field name="content">
+          {(field) => (
+            <MarkdownEditor
+              value={field.state.value}
+              onChange={(markdown) => {
+                field.handleChange(markdown);
+              }}
+              height="100%"
+            />
+          )}
+        </form.Field>
+      </div>
+    </div>
   );
 }
 
