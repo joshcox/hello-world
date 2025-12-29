@@ -36,13 +36,18 @@ alwaysApply: true
 
 ## Implementation Patterns
 
-| Pattern | Description | Reference |
-|---------|-------------|-----------|
-| **Headless UI Hooks** | Presenter hooks encapsulate data, state, routing, and behavior. Pages consume hooks and compose pure UI components. | `strategy/headless-ui.mdc` |
-| **High-Level Variants** | Discriminated union components with `variant` prop for internal variation. | `strategy/high-level-variants.mdc` |
+| Pattern | Description | Skill |
+|---------|-------------|-------|
+| **Headless UI Hooks** | Presenter hooks encapsulate data, state, routing, and behavior. Pages consume hooks and compose pure UI components. | `headless-ui-hooks` |
+| **Hook Composition** | Compose atomic hooks into aggregate hooks with opt-in enabled pattern. | `hook-composition` |
+| **Conditional Fetching** | Control when hooks fetch data using the enabled parameter. | `conditional-fetching` |
+| **Hook Memoization** | Memoize return objects and callbacks for stable references. | `hook-memoization` |
+| **High-Level Variants** | Discriminated union components with `variant` prop for internal variation. | `variant-components` |
 
 ## Reference Documentation
 
-**Design Specification:** See `design.mdc` for architectural decisions, patterns, and strategies. Each decision is uniquely identified and linked to detailed strategy documentation.
+**Design Specification:** See `design.mdc` for architectural decisions, patterns, and strategies. Each decision is uniquely identified and linked to detailed skill documentation.
 
 **Style Guide:** See `style-guide.mdc` for UI design decisions and visual patterns. Each decision is uniquely identified and linked to relevant architectural patterns.
+
+**Skills:** Load skills via `openskills read <skill-name>` for detailed procedural guidance on implementing patterns.

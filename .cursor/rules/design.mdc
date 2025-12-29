@@ -4,15 +4,15 @@ alwaysApply: true
 
 # Design Specification
 
-This document catalogs architectural decisions, patterns, and strategies used throughout the codebase. Each decision is uniquely identified, described with commanding language, and linked to its detailed strategy documentation.
+This document catalogs architectural decisions, patterns, and strategies used throughout the codebase. Each decision is uniquely identified, described with commanding language, and linked to its detailed skill documentation.
 
 ## MVP Architecture Pattern
 
-| ID | Layer | Description | Strategy |
-|----|-------|-------------|----------|
+| ID | Layer | Description | Skill |
+|----|-------|-------------|-------|
 | **MVP-001** | **Model** | Domain models encapsulate business logic and data structures. Models live in `src/lib/models/` and expose methods for data operations. Use models to represent domain entities (Todo, Note, etc.). | `architecture.mdc` |
 | **MVP-002** | **View** | React components render UI. Views receive data and callbacks as props; they do not fetch data or manage state directly. Views are pure functions of their props. | `architecture.mdc` |
-| **MVP-003** | **Presenter** | Headless UI hooks (`use-{domain}-page.ts`) encapsulate all data fetching, state management, routing, and behavior. Presenters return data, state, actions, and pending states. Pages consume presenters and compose pure view components. | `strategy/headless-ui.mdc` |
+| **MVP-003** | **Presenter** | Headless UI hooks (`use-{domain}-page.ts`) encapsulate all data fetching, state management, routing, and behavior. Presenters return data, state, actions, and pending states. Pages consume presenters and compose pure view components. | `headless-ui-hooks` |
 
 ## Headless UI
 
@@ -20,31 +20,31 @@ A headless UI hook is a custom React hook that encapsulates all application conc
 
 **Atomic hooks** are domain-specific hooks that handle a single domain's concerns (e.g., `useTodos`, `useNotes`). **Aggregate hooks** compose multiple atomic hooks into a unified API (e.g., `useApp`).
 
-| ID | Concept | Description | Strategy |
-|----|---------|-------------|----------|
-| **HOOK-001** | **Hook Composition** | Compose multiple atomic headless UI hooks into aggregate hooks using an `enabled` options object. Aggregate hooks default all sub-hooks to `false` (opt-in pattern). Access composed hooks via namespaced return object: `const { todos, notes } = useApp({ enabled: { todos: true, notes: true } })`. | `strategy/headless-ui-composition.mdc` |
-| **HOOK-002** | **Conditional Fetching** | Atomic hooks accept `enabled?: boolean` (defaults to `false`). Aggregate hooks use nested `enabled` object with opt-in defaults (`enabled: { todos: true }`). Always provide a way to disable fetching to prevent over-fetching. | `strategy/conditional-fetching.mdc` |
-| **HOOK-003** | **Memoization** | Memoize return objects with `useMemo` to prevent new object references on every render. Memoize returned functions with `useCallback` if they're passed as props or used in dependency arrays. Include all dependencies in memoization dependency arrays. | `strategy/memoization.mdc` |
+| ID | Concept | Description | Skill |
+|----|---------|-------------|-------|
+| **HOOK-001** | **Hook Composition** | Compose multiple atomic headless UI hooks into aggregate hooks using an `enabled` options object. Aggregate hooks default all sub-hooks to `false` (opt-in pattern). Access composed hooks via namespaced return object: `const { todos, notes } = useApp({ enabled: { todos: true, notes: true } })`. | `hook-composition` |
+| **HOOK-002** | **Conditional Fetching** | Atomic hooks accept `enabled?: boolean` (defaults to `false`). Aggregate hooks use nested `enabled` object with opt-in defaults (`enabled: { todos: true }`). Always provide a way to disable fetching to prevent over-fetching. | `conditional-fetching` |
+| **HOOK-003** | **Memoization** | Memoize return objects with `useMemo` to prevent new object references on every render. Memoize returned functions with `useCallback` if they're passed as props or used in dependency arrays. Include all dependencies in memoization dependency arrays. | `hook-memoization` |
 
 ## View Component Patterns
 
-| ID | Pattern | Description | Strategy |
-|----|---------|-------------|----------|
+| ID | Pattern | Description | Skill |
+|----|---------|-------------|-------|
 | **VIEW-001** | **Connected Components** | Container components handle data retrieval and orchestration. Pages (`src/app/`) are always containers. Use containers when prop drilling becomes problematic or UI is deeply nested. Containers connect presenters to pure components. | |
 | **VIEW-002** | **Pure Components** | Pure components receive all data and behavior via props. They have no direct data fetching, state management, or side effects. Pure components live in `src/components/{domain}/views/` or `src/components/ui/`. | |
-| **VIEW-003** | **High-Level Variants** | Use discriminated union components to provide a narrow entry point with deep internal variation. Export a single component with a `variant` prop that dispatches to internal variant implementations. Reduces component proliferation while maintaining type safety. | `strategy/high-level-variants.mdc` |
+| **VIEW-003** | **High-Level Variants** | Use discriminated union components to provide a narrow entry point with deep internal variation. Export a single component with a `variant` prop that dispatches to internal variant implementations. Reduces component proliferation while maintaining type safety. | `variant-components` |
 
 ## Form Management
 
-| ID | Decision | Description | Strategy |
-|----|----------|-------------|----------|
+| ID | Decision | Description | Skill |
+|----|----------|-------------|-------|
 | **FORM-001** | **TanStack Form** | Use TanStack Form (`@tanstack/react-form`) for all form state management, validation, and submission handling. TanStack Form provides headless form state management with type-safe APIs, field-level validation, and optimized re-renders. All forms must use `useForm` from `@tanstack/react-form` and `form.Field` components for field rendering. | |
 
 ## Usage
 
 When implementing new features or refactoring existing code:
-1. Review relevant strategies in this specification using the provided IDs
-2. Follow the patterns and guidelines documented in each strategy
+1. Review relevant skills using the provided IDs
+2. Load skills via `openskills read <skill-name>` for detailed procedural guidance
 3. Ensure consistency with established architectural decisions
 4. Consult `style-guide.mdc` for UI design decisions and visual patterns
 5. Update this specification when introducing new patterns or decisions, assigning a unique ID

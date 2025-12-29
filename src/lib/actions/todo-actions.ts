@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { TodoModel } from '../models/todo-model';
 
 const todoModel = new TodoModel();
@@ -47,13 +46,7 @@ export async function createTodo(formData: FormData) {
       dueDate,
     });
 
-    revalidatePath('/');
-    revalidatePath('/todos');
-    if (todo.id) {
-      revalidatePath(`/todos/${todo.id}`);
-      revalidatePath(`/todos/${todo.id}/edit`);
-      revalidatePath(`/todos/${todo.id}/edit/zen`);
-    }
+    // Cache invalidation handled by TanStack Query on client-side
     return { success: true, data: todo };
   } catch (error) {
     console.error('Error creating todo:', error);
@@ -85,11 +78,7 @@ export async function updateTodo(id: number, formData: FormData) {
       return { success: false, error: 'Todo not found' };
     }
 
-    revalidatePath('/');
-    revalidatePath('/todos');
-    revalidatePath(`/todos/${id}`);
-    revalidatePath(`/todos/${id}/edit`);
-    revalidatePath(`/todos/${id}/edit/zen`);
+    // Cache invalidation handled by TanStack Query on client-side
     return { success: true, data: todo };
   } catch (error) {
     console.error('Error updating todo:', error);
@@ -105,8 +94,7 @@ export async function deleteTodo(id: number) {
       return { success: false, error: 'Todo not found' };
     }
 
-    revalidatePath('/');
-    revalidatePath('/todos');
+    // Cache invalidation handled by TanStack Query on client-side
     return { success: true };
   } catch (error) {
     console.error('Error deleting todo:', error);
@@ -126,10 +114,7 @@ export async function toggleTodo(id: number) {
       completed: !todo.completed,
     });
 
-    revalidatePath('/');
-    revalidatePath('/todos');
-    revalidatePath(`/todos/${id}`);
-    revalidatePath(`/todos/${id}/edit`);
+    // Cache invalidation handled by TanStack Query on client-side
     return { success: true, data: updatedTodo };
   } catch (error) {
     console.error('Error toggling todo:', error);

@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { NoteModel } from '../models/note-model';
 
 const noteModel = new NoteModel();
@@ -44,13 +43,7 @@ export async function createNote(formData: FormData) {
       tags: tags?.trim() || undefined,
     });
 
-    revalidatePath('/');
-    revalidatePath('/notes');
-    if (note.id) {
-      revalidatePath(`/notes/${note.id}`);
-      revalidatePath(`/notes/${note.id}/edit`);
-      revalidatePath(`/notes/${note.id}/edit/zen`);
-    }
+    // Cache invalidation handled by TanStack Query on client-side
     return { success: true, data: note };
   } catch (error) {
     console.error('Error creating note:', error);
@@ -78,11 +71,7 @@ export async function updateNote(id: number, formData: FormData) {
       return { success: false, error: 'Note not found' };
     }
 
-    revalidatePath('/');
-    revalidatePath('/notes');
-    revalidatePath(`/notes/${id}`);
-    revalidatePath(`/notes/${id}/edit`);
-    revalidatePath(`/notes/${id}/edit/zen`);
+    // Cache invalidation handled by TanStack Query on client-side
     return { success: true, data: note };
   } catch (error) {
     console.error('Error updating note:', error);
@@ -98,8 +87,7 @@ export async function deleteNote(id: number) {
       return { success: false, error: 'Note not found' };
     }
 
-    revalidatePath('/');
-    revalidatePath('/notes');
+    // Cache invalidation handled by TanStack Query on client-side
     return { success: true };
   } catch (error) {
     console.error('Error deleting note:', error);
